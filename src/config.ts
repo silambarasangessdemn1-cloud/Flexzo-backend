@@ -19,12 +19,17 @@ export const SESSION_SECRET =
 
 export const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
-export const ALLOWED_ORIGINS = (
-  process.env.CORS_ORIGINS ||
-  'http://localhost:5173,http://127.0.0.1:5173,https://flexzo-frontend.vercel.app'
-)
+const DEFAULT_ORIGINS = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'https://flexzo-frontend.vercel.app',
+];
+
+const ENV_ORIGINS = (process.env.CORS_ORIGINS || '')
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+
+export const ALLOWED_ORIGINS = Array.from(new Set([...DEFAULT_ORIGINS, ...ENV_ORIGINS]));
 
 export const ROOT_DIST_DIR = path.resolve(__dirname, '../../frontend/dist');
